@@ -1,12 +1,10 @@
 use godot::prelude::*;
-use godot::classes::{ISprite2D, Sprite2D};
+use godot::classes::{ISprite2D, Input, Sprite2D};
 
 #[derive(GodotClass)]
 #[class(base=Sprite2D)]
 struct Player {
     speed: f64,
-    angular_speed: f64,
-
     base: Base<Sprite2D>
 }
 
@@ -17,18 +15,25 @@ impl ISprite2D for Player {
         
         Self {
             speed: 400.0,
-            angular_speed: std::f64::consts::PI,
             base,
         }
     }
 
     fn physics_process(&mut self, delta: f64) {
-        // In GDScript, this would be: 
-        // rotation += angular_speed * delta
-        
-        let radians = (self.angular_speed * delta) as f32;
-        self.base_mut().rotate(radians);
-        // The 'rotate' method requires a f32, 
-        // therefore we convert 'self.angular_speed * delta' which is a f64 to a f32
+        let mut direction = Vector2::new(0.0, 0.0);
+        if Input::singleton().is_action_pressed("ui_left") {
+            direction += Vector2::new(-1.0, 0.0);
+        }
+        if Input::singleton().is_action_pressed("ui_right") {
+            direction += Vector2::new(1.0, 0.0);
+        }
+        if Input::singleton().is_action_pressed("ui_up") {
+            direction += Vector2::new(0.0, -1.0);
+        }
+        if Input::singleton().is_action_pressed("ui_down") {
+            direction += Vector2::new(0.0, 1.0);
+        }
+        let final_pos = self.base().get_global_position() + direction.normalized() * (self.speed * delta) as f32;
+        self.base_mut().set_global_position(final_pos);
     }
 }
