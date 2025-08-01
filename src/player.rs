@@ -9,6 +9,14 @@ struct Player {
 }
 
 #[godot_api]
+impl Player {
+    #[func]
+    fn flip(&mut self) {
+        self.base_mut().apply_scale(Vector2 { x: 1.0, y: -1.0 });
+    }
+}
+
+#[godot_api]
 impl ISprite2D for Player {
     fn init(base: Base<Sprite2D>) -> Self {
         godot_print!("Hello, world!"); // Prints to the Godot console
@@ -20,18 +28,18 @@ impl ISprite2D for Player {
     }
 
     fn physics_process(&mut self, delta: f64) {
-        let mut direction = Vector2::new(0.0, 0.0);
+        let mut direction = Vector2 { x: 0.0, y: 0.0 };
         if Input::singleton().is_action_pressed("ui_left") {
-            direction += Vector2::new(-1.0, 0.0);
+            direction += Vector2 { x: -1.0, y: 0.0 };
         }
         if Input::singleton().is_action_pressed("ui_right") {
-            direction += Vector2::new(1.0, 0.0);
+            direction += Vector2 { x: 1.0, y: 0.0 };
         }
         if Input::singleton().is_action_pressed("ui_up") {
-            direction += Vector2::new(0.0, -1.0);
+            direction += Vector2 { x: 0.0, y: -1.0 };
         }
         if Input::singleton().is_action_pressed("ui_down") {
-            direction += Vector2::new(0.0, 1.0);
+            direction += Vector2 { x: 0.0, y: 1.0 };
         }
         let final_pos = self.base().get_global_position() + direction.normalized() * (self.speed * delta) as f32;
         self.base_mut().set_global_position(final_pos);
