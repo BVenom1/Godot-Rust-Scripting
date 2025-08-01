@@ -1,7 +1,9 @@
-use godot::classes::IResourceFormatLoader;
+use godot::classes::{IResourceFormatLoader, IResourceFormatSaver, ResourceFormatLoader, ResourceFormatSaver};
 use godot::prelude::*;
-use godot::classes::ResourceFormatLoader;
 use std::path::Path;
+use godot::global::Error;
+
+// Resource Format Loader
 
 #[derive(GodotClass)]
 #[class(base=ResourceFormatLoader)]
@@ -67,3 +69,44 @@ impl IResourceFormatLoader for RustResourceFormatLoader {
 // impl RustResourceFormatLoader {
 //     fn bind_methods(&self) -> () {}
 // }
+
+// Resource Format Saver
+
+#[derive(GodotClass)]
+#[class(base=ResourceFormatSaver)]
+struct RustResourceFormatSaver {
+    base: Base<ResourceFormatSaver>
+}
+
+#[godot_api]
+impl IResourceFormatSaver for RustResourceFormatSaver {
+    fn init(base: Base<ResourceFormatSaver>) -> Self {
+        godot_print!("Initializing Rust ResourceFormatSaver");
+        Self {
+            base,
+        }
+    }
+
+    fn save(
+        &mut self,
+        resource: Option<Gd<Resource>>,
+        path: GString,
+        flags: u32,
+    ) -> Error {
+        todo!() // need RustScript class to complete
+    }
+
+    fn recognize(&self, resource: Option<Gd<Resource>>) -> bool {
+        todo!() // need RustScript class to complete
+    }
+
+    fn recognize_path(&self, _resource: Option<Gd<Resource>>, path: GString) -> bool {
+        path.to_string().ends_with(".rs")
+    }
+
+    fn get_recognized_extensions(&self, _resource: Option<Gd<Resource>>,) -> PackedStringArray {
+        let mut arr = PackedStringArray::new();
+        arr.push("RustScript");
+        arr
+    }
+}

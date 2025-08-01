@@ -1,1 +1,1 @@
-mod resource_format_loader;
+mod rust_resource_format;
