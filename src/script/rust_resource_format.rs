@@ -15,9 +15,7 @@ struct RustResourceFormatLoader {
 impl IResourceFormatLoader for RustResourceFormatLoader {
     fn init(base: Base<ResourceFormatLoader>) -> Self {
         godot_print!("Initializing Rust ResourceFormatLoader");
-        Self {
-            base,
-        }
+        Self { base }
     }
 
     fn handles_type(&self, type_: StringName) -> bool {
