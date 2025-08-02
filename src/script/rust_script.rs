@@ -1,17 +1,14 @@
 use std::collections::HashMap;
 
-use godot::classes::class_macros::private::callbacks::free_property_list;
 use godot::classes::class_macros::sys::GDExtensionPropertyInfo;
-use godot::classes::{editor_interface, EditorInterface, Engine, IScriptExtension, Script, ScriptExtension, ScriptLanguage};
-use godot::meta::AsArg;
-use godot::obj::NewAlloc;
+use godot::classes::{EditorInterface, Engine, IScriptExtension, Script, ScriptExtension, ScriptLanguage};
 use godot::prelude::*;
 use godot::global::Error;
 
 #[derive(GodotClass)]
 #[class(tool, base=ScriptExtension)]
 pub struct RustScript {
-    base: Base<ScriptExtension>,
+    pub base: Base<ScriptExtension>,
     source_code: GString,
     base_script: Option<Gd<Script>>,
     path: GString,
