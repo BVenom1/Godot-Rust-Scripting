@@ -11,7 +11,7 @@ use crate::script::rust_script::RustScript;
 
 #[derive(GodotClass)]
 #[class(tool, base=ScriptLanguageExtension)]
-struct RustScriptLanguage {
+pub struct RustScriptLanguage {
     base: Base<ScriptLanguageExtension>,
 }
 

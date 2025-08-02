@@ -1,7 +1,12 @@
-use godot::classes::{IResourceFormatLoader, IResourceFormatSaver, ResourceFormatLoader, ResourceFormatSaver};
+use godot::classes::{FileAccess, IResourceFormatLoader, IResourceFormatSaver, IScriptExtension, IScriptLanguageExtension, ResourceFormatLoader, ResourceFormatSaver};
 use godot::prelude::*;
+use std::ops::DerefMut;
 use std::path::Path;
 use godot::global::Error;
+use godot::classes::file_access::ModeFlags;
+
+use crate::script::rust_script::RustScript;
+use crate::script::rust_script_language::RustScriptLanguage;
 
 // Resource Format Loader
 
@@ -23,9 +28,7 @@ impl IResourceFormatLoader for RustResourceFormatLoader {
     }
 
     fn get_recognized_extensions(&self) -> PackedStringArray {
-        let mut arr = PackedStringArray::new();
-        arr.push("RustScript");
-        arr
+        PackedStringArray::from([GString::from("RustScript")])
     }
 
     fn recognize_path(&self, path: GString, _type_: StringName) -> bool {
@@ -45,19 +48,28 @@ impl IResourceFormatLoader for RustResourceFormatLoader {
     }
 
     fn exists(&self, path: GString) -> bool {
-        let path_name = path.to_string();
-        let path = Path::new(&path_name);
-        path.exists()
+        Path::new(&(path.to_string())).exists()
     }
 
     fn load(
         &self,
         path: GString,
         original_path: GString,
-        use_sub_threads: bool,
-        cache_mode: i32,
+        _use_sub_threads: bool,
+        _cache_mode: i32,
     ) -> Variant {
-        todo!() // need RustScriptLanguage and RustScript classes to complete
+        // this code follows the _load function of lua-gdextension
+        let mut script_;
+        match RustScriptLanguage::new_alloc().bind().create_script() {
+            Some(s) => { script_ = s.cast::<RustScript>(); },
+            None => todo!(),
+        }
+        script_.deref_mut().deref_mut().set_path(&original_path);
+        script_.set_source_code(&path);
+        match script_.reload() {
+            Error::OK => script_.to_variant(),
+            x => x.to_variant()
+        }
     }
 }
 
@@ -91,11 +103,34 @@ impl IResourceFormatSaver for RustResourceFormatSaver {
         path: GString,
         flags: u32,
     ) -> Error {
-        todo!() // need RustScript class to complete
+        // this code follows the _save function from lua-gdextension
+        let rust_script = match resource {
+            None => return Error::ERR_INVALID_PARAMETER,
+            Some(e) => e.cast::<RustScript>()
+        };
+        let mut file = match FileAccess::open(&path, match flags {
+            1 => ModeFlags::READ,
+            2 => ModeFlags::WRITE,
+            3 => ModeFlags::READ_WRITE,
+            7 => ModeFlags::WRITE_READ,
+            _ => return Error::ERR_INVALID_PARAMETER
+        }) {
+            Some(f) => f,
+            None => return FileAccess::get_open_error()
+        };
+        file.store_string(&rust_script.get_source_code());
+
+        match file.get_error() {
+            Error::ERR_FILE_EOF => Error::OK,
+            x => x
+        }
     }
 
     fn recognize(&self, resource: Option<Gd<Resource>>) -> bool {
-        todo!() // need RustScript class to complete
+        match resource {
+            None => false,
+            Some(e) => e.cast::<RustScript>().bind().is_valid()
+        }
     }
 
     fn recognize_path(&self, _resource: Option<Gd<Resource>>, path: GString) -> bool {
@@ -103,8 +138,6 @@ impl IResourceFormatSaver for RustResourceFormatSaver {
     }
 
     fn get_recognized_extensions(&self, _resource: Option<Gd<Resource>>,) -> PackedStringArray {
-        let mut arr = PackedStringArray::new();
-        arr.push("RustScript");
-        arr
+        PackedStringArray::from([GString::from("RustScript")])
     }
 }

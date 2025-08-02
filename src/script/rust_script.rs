@@ -42,8 +42,6 @@ impl RustScript {
     fn clear_property_cache(&mut self) {
         self.properties_cache.clear();
     }
-
-
 }
 
 #[godot_api]
