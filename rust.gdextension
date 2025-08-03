@@ -6,3 +6,9 @@ reloadable = true
 [libraries]
 windows.debug.x86_64 =   "res://rust/target/debug/rust.dll"
 windows.release.x86_64 = "res://rust/target/release/rust.dll"
+
+[classes]
+RustResourceFormatLoader
+RustResourceFormatSaver
+RustScript
+RustScriptLanguage

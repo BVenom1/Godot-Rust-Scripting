@@ -3,7 +3,7 @@ use godot::classes::{ISprite2D, Input, Sprite2D};
 
 #[derive(GodotClass)]
 #[class(base=Sprite2D)]
-struct Player {
+pub struct Player {
     speed: f64,
     base: Base<Sprite2D>
 }
@@ -19,7 +19,7 @@ impl Player {
 #[godot_api]
 impl ISprite2D for Player {
     fn init(base: Base<Sprite2D>) -> Self {
-        godot_print!("Hello, world!"); // Prints to the Godot console
+        godot_print!("Hello, world from Player!"); // Prints to the Godot console
         
         Self {
             speed: 400.0,
