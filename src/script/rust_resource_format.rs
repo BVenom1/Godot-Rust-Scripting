@@ -5,7 +5,7 @@ use std::path::Path;
 use godot::global::Error;
 use godot::classes::file_access::ModeFlags;
 
-use crate::script::rust_script::RustScript;
+use crate::script::rust_script2::RustScript;
 use crate::script::rust_script_language::RustScriptLanguage;
 
 // Resource Format Loader
