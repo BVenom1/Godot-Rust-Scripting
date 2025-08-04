@@ -7,7 +7,7 @@ use godot::obj::NewGd;
 use godot::prelude::*;
 use godot::global::Error;
 
-use crate::script::rust_script2::RustScript;
+use crate::script::rust_script::RustScript;
 
 #[derive(GodotClass)]
 #[class(tool, base=ScriptLanguageExtension)]

@@ -2,7 +2,7 @@ use godot::obj::script::ScriptInstance;
 use godot::prelude::*;
 use godot::classes::{Script, ScriptLanguage};
 
-use crate::script::rust_script2::RustScript;
+use crate::script::rust_script::RustScript;
 use crate::script::rust_script_language::RustScriptLanguage;
 
 
